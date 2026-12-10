@@ -35,7 +35,8 @@ func NewUserService(users port.UserRepository, hasher port.PasswordHasher, token
 		users:  users,
 		hasher: hasher,
 		tokens: tokens,
-		now:    func() time.Time { return time.Now().UTC() },
+		// MongoDB stores timestamps with millisecond precision.
+		now: func() time.Time { return time.Now().UTC().Truncate(time.Millisecond) },
 	}
 }
 

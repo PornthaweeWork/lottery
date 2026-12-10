@@ -32,7 +32,7 @@ func RequestLogger(logger *slog.Logger) func(http.Handler) http.Handler {
 				slog.String("method", r.Method),
 				slog.String("path", r.URL.Path),
 				slog.Int("status", recorder.status),
-				slog.Duration("duration", time.Since(start)),
+				slog.String("duration", time.Since(start).String()),
 			)
 		})
 	}
