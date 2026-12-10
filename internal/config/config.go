@@ -12,6 +12,7 @@ import (
 // Config holds every runtime setting of the service.
 type Config struct {
 	HTTPAddr            string
+	GRPCAddr            string
 	MongoURI            string
 	MongoDatabase       string
 	MongoConnectTimeout time.Duration
@@ -31,6 +32,7 @@ func Load() (Config, error) {
 
 	cfg := Config{
 		HTTPAddr:      getString("HTTP_ADDR", ":8080"),
+		GRPCAddr:      getString("GRPC_ADDR", ":9090"),
 		MongoURI:      getString("MONGO_URI", "mongodb://localhost:27017"),
 		MongoDatabase: getString("MONGO_DATABASE", "user_management"),
 		JWTSecret:     os.Getenv("JWT_SECRET"),

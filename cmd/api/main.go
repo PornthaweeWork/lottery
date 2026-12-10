@@ -1,4 +1,4 @@
-// Command api starts the user management REST API.
+// Command api starts the user management REST and gRPC APIs.
 //
 // It wires adapters to the application layer (composition root), starts the
 // HTTP server and the background user-count reporter, and shuts everything
@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"os/signal"
@@ -18,6 +19,9 @@ import (
 	"syscall"
 	"time"
 
+	"google.golang.org/grpc"
+
+	grpcadapter "github.com/PornthaweeWork/lottery/internal/adapter/grpc"
 	httpadapter "github.com/PornthaweeWork/lottery/internal/adapter/http"
 	"github.com/PornthaweeWork/lottery/internal/adapter/mongodb"
 	"github.com/PornthaweeWork/lottery/internal/adapter/security"
@@ -71,6 +75,14 @@ func run() error {
 	// Application.
 	userService := application.NewUserService(userRepository, passwordHasher, tokenManager)
 
+	// gRPC listener is opened before any server starts so a bad address
+	// fails fast without leaving the HTTP server running.
+	grpcListener, err := net.Listen("tcp", cfg.GRPCAddr)
+	if err != nil {
+		return fmt.Errorf("listen grpc: %w", err)
+	}
+	grpcServer := grpcadapter.NewServer(userService, tokenManager, logger)
+
 	// Background jobs.
 	var background sync.WaitGroup
 	reporter := worker.NewUserCountReporter(userService, cfg.UserCountInterval, logger)
@@ -90,7 +102,13 @@ func run() error {
 		IdleTimeout:       60 * time.Second,
 	}
 
-	serverErrors := make(chan error, 1)
+	serverErrors := make(chan error, 2)
+	go func() {
+		logger.Info("grpc server listening", slog.String("addr", cfg.GRPCAddr))
+		if err := grpcServer.Serve(grpcListener); err != nil {
+			serverErrors <- fmt.Errorf("grpc server: %w", err)
+		}
+	}()
 	go func() {
 		logger.Info("http server listening", slog.String("addr", cfg.HTTPAddr))
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -112,10 +130,26 @@ func run() error {
 	if err := httpServer.Shutdown(shutdownCtx); err != nil {
 		logger.Error("http server shutdown", slog.Any("error", err))
 	}
+	stopGRPCServer(shutdownCtx, grpcServer)
 	background.Wait()
 
 	logger.Info("shutdown complete")
 	return runErr
+}
+
+// stopGRPCServer waits for in-flight RPCs to finish, forcing the stop when
+// ctx expires.
+func stopGRPCServer(ctx context.Context, server *grpc.Server) {
+	stopped := make(chan struct{})
+	go func() {
+		server.GracefulStop()
+		close(stopped)
+	}()
+	select {
+	case <-stopped:
+	case <-ctx.Done():
+		server.Stop()
+	}
 }
 
 // newLogger returns a JSON structured logger at the requested level.

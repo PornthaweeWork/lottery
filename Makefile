@@ -16,7 +16,7 @@ lint:
 	go vet ./...
 
 # Requires buf, protoc-gen-go and protoc-gen-go-grpc in PATH.
-proto:
+proto: ## regenerate gRPC code from api/proto
 	buf generate
 
 docker-up:
