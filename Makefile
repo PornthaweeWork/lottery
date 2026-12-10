@@ -1,4 +1,4 @@
-.PHONY: run build test cover lint proto docker-up docker-down
+.PHONY: run build test test-integration cover lint proto docker-up docker-down
 
 run:
 	go run ./cmd/api
@@ -9,8 +9,12 @@ build:
 test:
 	go test ./... -race -count=1
 
+# Requires a running MongoDB, e.g. `docker compose up -d mongo`.
+test-integration:
+	MONGODB_TEST_URI=mongodb://localhost:27017 go test ./internal/adapter/mongodb/... -run Integration -count=1 -v
+
 cover:
-	go test ./... -coverprofile=coverage.out && go tool cover -func=coverage.out
+	go test ./internal/... -coverprofile=coverage.out && go tool cover -func=coverage.out
 
 lint:
 	go vet ./...

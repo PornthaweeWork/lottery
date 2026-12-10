@@ -59,24 +59,24 @@ docs/                                 plan, JWT guide, API examples, lottery des
 ## 3. Feature checklist
 
 ### Required
-- [ ] User model: `ID`, `Name`, `Email` (unique), `Password` (bcrypt hash), `CreatedAt`
-- [ ] `POST /api/v1/auth/register` – register
-- [ ] `POST /api/v1/auth/login` – returns JWT
-- [ ] JWT signed with HS256, validated by middleware, protects `/api/v1/users/*`
-- [ ] `POST /api/v1/users` create, `GET /api/v1/users/{id}`, `GET /api/v1/users`,
+- [x] User model: `ID`, `Name`, `Email` (unique), `Password` (bcrypt hash), `CreatedAt`
+- [x] `POST /api/v1/auth/register` – register
+- [x] `POST /api/v1/auth/login` – returns JWT
+- [x] JWT signed with HS256, validated by middleware, protects `/api/v1/users/*`
+- [x] `POST /api/v1/users` create, `GET /api/v1/users/{id}`, `GET /api/v1/users`,
       `PATCH /api/v1/users/{id}` (name/email), `DELETE /api/v1/users/{id}`
-- [ ] Official MongoDB Go driver, unique index on `email`
-- [ ] Logging middleware: method, path, status, duration
-- [ ] Goroutine logging total user count every 10 seconds
-- [ ] Unit tests with `testing` package, MongoDB mocked through the `UserRepository` port
+- [x] Official MongoDB Go driver, unique index on `email`
+- [x] Logging middleware: method, path, status, duration
+- [x] Goroutine logging total user count every 10 seconds
+- [x] Unit tests with `testing` package, MongoDB mocked through the `UserRepository` port
 
 ### Bonus
-- [ ] Docker + docker-compose (API + MongoDB)
-- [ ] Go interfaces abstracting MongoDB (ports)
-- [ ] Input validation (required fields, email format, password length)
-- [ ] Graceful shutdown with `signal.NotifyContext` + `context.Context`
-- [ ] gRPC `CreateUser` / `GetUser` with JWT in metadata (`authorization: Bearer <token>`)
-- [ ] Hexagonal architecture
+- [x] Docker + docker-compose (API + MongoDB)
+- [x] Go interfaces abstracting MongoDB (ports)
+- [x] Input validation (required fields, email format, password length)
+- [x] Graceful shutdown with `signal.NotifyContext` + `context.Context`
+- [x] gRPC `CreateUser` / `GetUser` with JWT in metadata (`authorization: Bearer <token>`)
+- [x] Hexagonal architecture
 
 ---
 
@@ -105,6 +105,7 @@ docs/                                 plan, JWT guide, API examples, lottery des
 | 6 | `feat(application): add UserService use cases for auth and user CRUD` | service + tests with mock repository |
 | 7 | `feat(http): add REST handlers, router, JWT auth and request logging middleware` | HTTP adapter + tests |
 | 8 | `feat(worker): log total user count every 10 seconds in background goroutine` | worker + test |
+| 8a | `fix: align timestamp precision with MongoDB and log readable durations` | small fixes found during the end-to-end smoke test |
 | 9 | `feat(cmd): wire dependencies with env config and graceful shutdown` | config + main |
 | 10 | `feat(grpc): add CreateUser/GetUser gRPC service secured by JWT metadata` | proto, generated code, server, interceptor, tests |
 | 11 | `build(docker): add Dockerfile and docker-compose for API and MongoDB` | container setup |
