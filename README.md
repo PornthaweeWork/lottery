@@ -12,6 +12,7 @@ Further documentation:
 * [`docs/PLAN.md`](docs/PLAN.md) – implementation plan, architecture and commit plan
 * [`docs/jwt-guide.md`](docs/jwt-guide.md) – how to obtain and use JWT tokens
 * [`docs/api-examples.md`](docs/api-examples.md) – sample requests and responses (REST and gRPC)
+* [`docs/TUTORIAL.md`](docs/TUTORIAL.md) – step-by-step lessons for rebuilding this project (Thai)
 
 ---
 
